@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>國中地科：八大行星與太陽系成員互動教材</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&display=swap');
+        body { font-family: 'Noto Sans TC', sans-serif; background: #0b0e14; color: white; }
+        .planet-orbit { border: 1px solid rgba(255,255,255,0.1); border-radius: 50%; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+        .tilt-indicator { transition: transform 0.5s ease; }
+        .asteroid-belt { 
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            border: 4px dotted rgba(150, 150, 150, 0.3); border-radius: 50%;
+            width: 500px; height: 500px; animation: rotate 100s linear infinite;
+        }
+        @keyframes rotate { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+        .card-glass { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+    <div class="max-w-6xl mx-auto">
+        <!-- Header -->
+        <header class="mb-8 text-center">
+            <h1 class="text-3xl font-bold text-blue-400">星際偵探：太陽系觀察手冊</h1>
+            <p class="text-gray-400 mt-2">適用對象：國中八/九年級地科 | 觀察、比較、發現</p>
+        </header>
+
+        <!-- Main Dashboard -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <!-- Left: Planet Selection & Visualizer -->
+            <div class="lg:col-span-2 space-y-6">
+                <div class="card-glass rounded-3xl p-6 relative overflow-hidden h-[400px] flex items-center justify-center">
+                    <!-- Visual Elements -->
+                    <div id="visual-container" class="relative w-full h-full flex items-center justify-center">
+                        <!-- Sun Placeholder -->
+                        <div class="w-16 h-16 bg-yellow-500 rounded-full blur-md absolute"></div>
+                        <div class="w-12 h-12 bg-yellow-400 rounded-full absolute shadow-[0_0_50px_rgba(250,204,21,0.6)]"></div>
+                        
+                        <!-- Dynamic Planet View -->
+                        <div id="planet-display" class="relative z-10 text-center">
+                            <div id="planet-sphere" class="w-32 h-32 rounded-full mx-auto shadow-2xl transition-all duration-700 flex items-center justify-center overflow-hidden border-2 border-white/20">
+                                <div id="planet-texture" class="w-full h-full opacity-80"></div>
+                            </div>
+                            <div id="tilt-line" class="absolute top-0 left-1/2 w-0.5 h-40 bg-red-500/50 -translate-x-1/2 -translate-y-4 pointer-events-none"></div>
+                            <h2 id="display-name" class="text-2xl font-bold mt-4">選擇一顆行星</h2>
+                        </div>
+                    </div>
+
+                    <!-- Overlay Info -->
+                    <div class="absolute bottom-4 left-4 right-4 flex justify-between text-xs text-gray-400">
+                        <span>紅色直線代表公轉面法線（觀察自轉軸傾角）</span>
+                        <span id="rotation-speed-text">自轉狀態：待機</span>
+                    </div>
+                </div>
+
+                <!-- Control Panel -->
+                <div class="card-glass rounded-3xl p-6">
+                    <h3 class="font-bold mb-4 flex items-center"><span class="mr-2">🔍</span> 觀察對象選擇</h3>
+                    <div class="grid grid-cols-4 sm:grid-cols-8 gap-2">
+                        <button onclick="selectPlanet('mercury')" class="p-2 rounded-lg bg-gray-700 hover:bg-blue-600 transition">水星</button>
+                        <button onclick="selectPlanet('venus')" class="p-2 rounded-lg bg-gray-700 hover:bg-blue-600 transition">金星</button>
+                        <button onclick="selectPlanet('earth')" class="p-2 rounded-lg bg-gray-700 hover:bg-blue-600 transition">地球</button>
+                        <button onclick="selectPlanet('mars')" class="p-2 rounded-lg bg-gray-700 hover:bg-blue-600 transition">火星</button>
+                        <button onclick="selectPlanet('jupiter')" class="p-2 rounded-lg bg-gray-700 hover:bg-blue-600 transition">木星</button>
+                        <button onclick="selectPlanet('saturn')" class="p-2 rounded-lg bg-gray-700 hover:bg-blue-600 transition">土星</button>
+                        <button onclick="selectPlanet('uranus')" class="p-2 rounded-lg bg-gray-700 hover:bg-blue-600 transition">天王星</button>
+                        <button onclick="selectPlanet('neptune')" class="p-2 rounded-lg bg-gray-700 hover:bg-blue-600 transition">海王星</button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4 mt-4">
+                        <button onclick="selectSpecial('asteroid')" class="p-3 rounded-xl border border-gray-500 hover:bg-orange-900/30 transition text-orange-300">☄️ 小行星帶位置</button>
+                        <button onclick="selectSpecial('comet')" class="p-3 rounded-xl border border-gray-500 hover:bg-blue-900/30 transition text-blue-300">🌠 彗星與軌道</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Data & Observation Log -->
+            <div class="space-y-6">
+                <div class="card-glass rounded-3xl p-6 h-full">
+                    <h3 class="text-xl font-bold mb-4 text-blue-300 border-b border-white/10 pb-2">觀察觀測站</h3>
+                    <div id="data-panel" class="space-y-4">
+                        <p class="text-gray-500 italic">請點選左側天體進行觀測...</p>
+                    </div>
+                    
+                    <div id="mission-box" class="mt-8 p-4 bg-blue-900/20 border border-blue-500/30 rounded-2xl hidden">
+                        <h4 class="font-bold text-blue-400 mb-2">⭐ 分組任務挑戰</h4>
+                        <p id="mission-text" class="text-sm"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Group Activity Guide -->
+        <section class="mt-12 bg-white/5 rounded-3xl p-8 border border-white/10">
+            <h2 class="text-2xl font-bold mb-6 flex items-center text-yellow-500">
+                <span class="bg-yellow-500 text-black px-3 py-1 rounded-lg mr-3 text-lg">活動</span> 
+                課堂分組觀察教案 (30人/6組)
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div>
+                    <h3 class="font-bold text-lg mb-3">1. 準備階段 (10min)</h3>
+                    <ul class="text-sm text-gray-300 space-y-2 list-disc ml-4">
+                        <li>班級分為 6 組，每組一台平板或使用投影幕。</li>
+                        <li>發放「星際航行日誌」學習單。</li>
+                        <li>說明觀察重點：大氣(組成)、自轉(速度與歪斜)、特殊成員位置。</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="font-bold text-lg mb-3">2. 觀察活動 (25min)</h3>
+                    <ul class="text-sm text-gray-300 space-y-2 list-disc ml-4">
+                        <li>學生使用本教材，依序觀測八大行星。</li>
+                        <li>**找找看：** 哪顆行星倒著轉？哪顆行星躺著轉？</li>
+                        <li>**比比看：** 類地行星與類木行星的大氣有何不同？</li>
+                        <li>**找位置：** 小行星帶在哪兩顆行星之間？</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="font-bold text-lg mb-3">3. QA 競賽 (15min)</h3>
+                    <ul class="text-sm text-gray-300 space-y-2 list-disc ml-4">
+                        <li>使用教材下方的 QA 產生器進行搶答。</li>
+                        <li>積分最高組別可獲得「太陽系艦長」榮譽。</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Final Quiz Section -->
+        <section class="mt-8 mb-20 text-center">
+            <button onclick="startQuiz()" class="bg-gradient-to-r from-blue-600 to-indigo-700 px-8 py-4 rounded-full font-bold text-xl hover:scale-105 transition-transform shadow-lg">
+                🚀 開始終極 QA 問答挑戰
+            </button>
+            <div id="quiz-container" class="mt-6 card-glass p-8 rounded-3xl hidden max-w-2xl mx-auto">
+                <p id="question" class="text-2xl font-bold mb-6"></p>
+                <div id="options" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+                <div id="feedback" class="mt-4 p-3 rounded-xl hidden"></div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const planets = {
+            mercury: { name: '水星', color: '#a5a5a5', atmosphere: '幾乎沒有 (稀薄氦、鈉)', rotation: '58.6 天', tilt: '0.03°', desc: '離太陽最近，溫差最大。', mission: '觀察水星的自轉角度，為什麼它看起來轉得這麼正？' },
+            venus: { name: '金星', color: '#e3bb76', atmosphere: '濃厚二氧化碳 (強烈溫室效應)', rotation: '243 天 (逆向)', tilt: '177.4°', desc: '最熱的行星，自轉方向與他人相反。', mission: '找出金星最特殊的自轉特徵。' },
+            earth: { name: '地球', color: '#2271b3', atmosphere: '氮、氧 (適合生命)', rotation: '23.9 小時', tilt: '23.4°', desc: '我們的家，唯一有液態水。', mission: '地球的傾角造成了什麼現象？(提示：季節)' },
+            mars: { name: '火星', color: '#e27b58', atmosphere: '稀薄二氧化碳', rotation: '24.6 小時', tilt: '25.2°', desc: '紅色的行星，有太陽系最大的火山。', mission: '比較火星與地球的自轉時間與傾角。' },
+            jupiter: { name: '木星', color: '#d39c7e', atmosphere: '氫、氦 (氣態巨行星)', rotation: '9.9 小時', tilt: '3.1°', desc: '最大的行星，有大紅斑。', mission: '體積這麼大的木星，自轉竟然最快！請記錄它的時間。' },
+            saturn: { name: '土星', color: '#c5ab6e', atmosphere: '氫、氦', rotation: '10.7 小時', tilt: '26.7°', desc: '擁有壯麗的行星環。', mission: '土星與木星的大氣成分有什麼共同點？' },
+            uranus: { name: '天王星', color: '#b5e3e3', atmosphere: '氫、氦、甲烷 (冰巨行星)', rotation: '17.2 小時', tilt: '97.8°', desc: '躺著轉的行星。', mission: '這顆行星看起來像是橫著滾動，請觀察它的傾角。' },
+            neptune: { name: '海王星', color: '#4b70dd', atmosphere: '氫、氦、甲烷', rotation: '16.1 小時', tilt: '28.3°', desc: '藍色的行星，風速極快。', mission: '為什麼它也是藍色的？(提示：觀察大氣成分)' }
+        };
+
+        const special = {
+            asteroid: {
